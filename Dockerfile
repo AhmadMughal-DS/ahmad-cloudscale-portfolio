@@ -5,6 +5,8 @@ LABEL org.opencontainers.image.title="Muhammad Ahmad Portfolio" \
 
 COPY --chown=101:101 nginx.conf /etc/nginx/conf.d/default.conf
 COPY --chown=101:101 index.html /usr/share/nginx/html/index.html
+COPY --chown=101:101 ["Muhammad Ahmad.jpeg", "/usr/share/nginx/html/profile-photo.jpeg"]
+COPY --chown=101:101 ["Resume Muhammad_Ahmad Devops & Cloud Engineer.pdf", "/usr/share/nginx/html/resume.pdf"]
 
 EXPOSE 8080
 USER 101:101

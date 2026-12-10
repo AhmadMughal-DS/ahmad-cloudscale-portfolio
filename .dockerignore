@@ -3,5 +3,7 @@
 .gitignore
 desktop.ini
 *.pdf
+!Resume Muhammad_Ahmad Devops & Cloud Engineer.pdf
 *.jpeg
+!Muhammad Ahmad.jpeg
 DEPLOYMENT.md

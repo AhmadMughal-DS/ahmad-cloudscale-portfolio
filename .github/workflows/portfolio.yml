@@ -47,6 +47,8 @@ jobs:
           mkdir -p dist
           cp index.html dist/index.html
           cp _headers dist/_headers
+          cp "Muhammad Ahmad.jpeg" dist/profile-photo.jpeg
+          cp "Resume Muhammad_Ahmad Devops & Cloud Engineer.pdf" dist/resume.pdf
 
       - name: Check Cloudflare configuration
         env:

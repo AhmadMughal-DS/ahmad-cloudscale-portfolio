@@ -1,6 +1,6 @@
 # Portfolio deployment
 
-This portfolio is a static HTML site. The Docker image serves it with unprivileged NGINX; Cloudflare Pages serves `index.html` and `_headers` from the workflow's `dist/` folder. The resume PDF and local photo are excluded from both deployment targets and from Git tracking.
+This portfolio is a static HTML site. The Docker image serves it with unprivileged NGINX; Cloudflare Pages serves `index.html`, `_headers`, your profile photo, and your resume from the workflow's `dist/` folder. These files are public in the repository and on the website.
 
 ## Run locally with Docker
 
@@ -13,7 +13,7 @@ Open `http://localhost:8080`. The container runs as an unprivileged user on port
 
 ## GitHub Actions delivery
 
-The workflow at `.github/workflows/portfolio.yml` builds the container for pull requests and pushes to `main`. On pushes to `main`, it deploys the static site to Cloudflare Pages using Wrangler Direct Upload.
+The workflow at `.github/workflows/portfolio.yml` builds the container for pull requests and pushes to `main`. On pushes to `main`, it deploys the static site and its public photo and resume to Cloudflare Pages using Wrangler Direct Upload.
 
 Create a Cloudflare Pages **Direct Upload** project named `muhammad-ahmad-portfolio` before running the workflow. If that name is unavailable or you choose another name, set the GitHub Actions repository variable `CLOUDFLARE_PAGES_PROJECT` to the exact project name. Cloudflare assigns the `pages.dev` address; you can attach your existing Namecheap domain after the first deployment.
 
