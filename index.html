@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Muhammad Ahmad | Cloud & DevOps for SaaS</title>
+<meta name="description" content="I help SaaS companies and tech startups strengthen cloud foundations, automate releases, and improve data operations with the CloudScale DevOps Engine.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Muhammad Ahmad | Cloud & DevOps for SaaS">
+<meta property="og:description" content="Cloud foundations, deployment automation, and data operations for SaaS companies and tech startups.">
+<style>
+/* Layout: a runbook. Left-aligned, one column up to 1120px; the pipeline strip (notebook → build → ship → observe) is the spine, and the flagship project carries its real deploy log. Tokens come from the Muhammad Ahmad design system. */
+:root {
+  --surface: #f5f4ee;
+  --surface-raised: #ffffff;
+  --surface-sunken: #ebe9e0;
+  --line: #d6d3c7;
+  --line-strong: #7d8881;
+  --ink: #13201b;
+  --ink-muted: #56615b;
+  --deploy: #0a6b4e;
+  --deploy-soft: #cfe8dc;
+  --on-deploy: #ffffff;
+  --signal: #f2a63a;
+  --on-signal: #13201b;
+  --terminal: #13201b;
+  --terminal-edge: #13201b;
+  --on-terminal: #e6eee9;
+  --terminal-muted: #9fb0a8;
+  --terminal-accent: #45c597;
+  --terminal-dot: #263a32;
+  --terminal-line: #2c3d36;
+  --focus-ring: 0 0 0 2px #f5f4ee, 0 0 0 4px #0a6b4e;
+
+  --font-display: "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --space-1: 4px; --space-2: 8px; --space-4: 16px; --space-6: 24px; --space-12: 48px; --space-24: 96px;
+  --radius-sm: 2px; --radius-md: 6px; --radius-full: 9999px;
+  --wrap: 1120px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #0d1411; --surface-raised: #141e1a; --surface-sunken: #0a100d;
+    --line: #28352f; --line-strong: #5f6e67;
+    --ink: #e8eee9; --ink-muted: #9fada6;
+    --deploy: #45c597; --deploy-soft: #134a3a; --on-deploy: #0d1411;
+    --signal: #f2b04f; --on-signal: #13201b;
+    --terminal: #060b09; --terminal-edge: #28352f; --on-terminal: #e6eee9; --terminal-muted: #9fb0a8; --terminal-accent: #45c597; --terminal-dot: #15211c; --terminal-line: #1f2d27;
+    --focus-ring: 0 0 0 2px #0d1411, 0 0 0 4px #45c597;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --surface: #0d1411; --surface-raised: #141e1a; --surface-sunken: #0a100d;
+  --line: #28352f; --line-strong: #5f6e67;
+  --ink: #e8eee9; --ink-muted: #9fada6;
+  --deploy: #45c597; --deploy-soft: #134a3a; --on-deploy: #0d1411;
+  --signal: #f2b04f; --on-signal: #13201b;
+  --terminal: #060b09; --terminal-edge: #28352f; --on-terminal: #e6eee9; --terminal-muted: #9fb0a8; --terminal-accent: #45c597; --terminal-dot: #15211c; --terminal-line: #1f2d27;
+  --focus-ring: 0 0 0 2px #0d1411, 0 0 0 4px #45c597;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 28px;
+  -webkit-font-smoothing: antialiased;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface-raised); }
+
+a { color: var(--deploy); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+
+.wrap {
+  max-width: calc(var(--wrap) + 2 * var(--space-6));
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 720px) {
+  .wrap { padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+}
+
+/* type scale */
+.display { font-family: var(--font-display); font-weight: 600; font-size: 64px; line-height: 64px; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+.title { font-family: var(--font-display); font-weight: 600; font-size: 36px; line-height: 40px; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+.heading { font-family: var(--font-display); font-weight: 600; font-size: 22px; line-height: 28px; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+.body-sm { font-size: 15px; line-height: 24px; }
+.label { font-family: var(--font-mono); font-weight: 500; font-size: 12px; line-height: 16px; letter-spacing: 0.08em; text-transform: uppercase; }
+.code { font-family: var(--font-mono); font-size: 14px; line-height: 22px; }
+.muted { color: var(--ink-muted); }
+@media (max-width: 640px) {
+  .display { font-size: 44px; line-height: 46px; }
+  .title { font-size: 28px; line-height: 32px; }
+}
+
+/* nav */
+.nav {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--line);
+}
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: 14px; }
+.brand { font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 24px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.nav ul { display: flex; gap: var(--space-6); list-style: none; margin: 0; padding: 0; }
+.nav ul a { color: var(--ink-muted); text-decoration: none; }
+.nav ul a:hover { color: var(--ink); }
+@media (max-width: 760px) { .nav ul li:not(.keep) { display: none; } }
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: 44px; padding: 10px 18px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-md);
+  background: var(--surface-raised); color: var(--ink);
+  font: 500 15px/20px var(--font-sans); text-decoration: none; cursor: pointer;
+}
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--deploy); border-color: var(--deploy); color: var(--on-deploy); }
+.btn.primary:hover { filter: brightness(1.08); }
+
+/* hero */
+.hero { padding-block: var(--space-24) var(--space-12); }
+.hero-grid { display: grid; gap: var(--space-6); justify-items: start; }
+.hero-grid > * { max-width: 820px; }
+.eyebrow { color: var(--ink-muted); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+.lede { margin: 0; max-width: 62ch; text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.facts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pill { display: inline-flex; align-items: center; gap: var(--space-2); padding: 4px 12px; border-radius: var(--radius-full); background: var(--deploy-soft); color: var(--ink); }
+.pill .dot { width: 8px; height: 8px; border-radius: var(--radius-full); background: var(--deploy); flex: none; }
+.tag { display: inline-block; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink); }
+
+/* pipeline strip */
+.pipeline { padding-block: 0 var(--space-24); }
+.stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stage { padding: var(--space-6) var(--space-6) var(--space-6) 0; position: relative; min-width: 0; }
+.stage + .stage { padding-left: var(--space-6); border-left: 1px solid var(--line); }
+.stage-head { display: flex; align-items: center; gap: var(--space-2); color: var(--deploy); margin-bottom: var(--space-2); }
+.stage-head .arrow { color: var(--ink-muted); margin-left: auto; }
+.stage h3 { margin: 0 0 var(--space-2); }
+.stage p { margin: 0; }
+@media (max-width: 860px) {
+  .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stage:nth-child(3) { border-left: 0; padding-left: 0; }
+  .stage:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 520px) {
+  .stages { grid-template-columns: 1fr; }
+  .stage + .stage { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+  .stage-head .arrow { transform: rotate(90deg); }
+}
+
+/* sections */
+section.block { padding-block: 0 var(--space-24); }
+.section-head { display: grid; gap: var(--space-2); margin-bottom: var(--space-12); max-width: 720px; }
+.section-head p { margin: 0; }
+@media (max-width: 640px) {
+  .hero { padding-block: var(--space-12) var(--space-12); }
+  section.block, .pipeline { padding-block: 0 var(--space-12); }
+  .section-head { margin-bottom: var(--space-6); }
+}
+
+/* client services */
+.services { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.services li { padding: var(--space-6); min-width: 0; }
+.services li:first-child { padding-left: 0; }
+.services li + li { border-left: 1px solid var(--line); }
+.services p { margin: var(--space-2) 0 0; color: var(--ink-muted); }
+@media (max-width: 760px) {
+  .services { grid-template-columns: 1fr; }
+  .services li, .services li:first-child { padding: var(--space-4) 0; }
+  .services li + li { border-left: 0; border-top: 1px solid var(--line); }
+}
+
+/* production work */
+.work { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.work li { display: grid; grid-template-columns: 200px minmax(0, 1fr) 220px; gap: var(--space-6); padding-block: var(--space-6); border-bottom: 1px solid var(--line); align-items: baseline; }
+.work .area { color: var(--deploy); }
+.work p { margin: 0; }
+.figure { display: grid; gap: 2px; text-align: right; }
+.figure strong { font-family: var(--font-display); font-weight: 600; font-size: 28px; line-height: 32px; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; }
+@media (max-width: 860px) {
+  .work li { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+  .figure { text-align: left; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--space-2); }
+  .figure:empty { display: none; }
+}
+
+/* flagship */
+.flagship { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; margin-bottom: var(--space-12); }
+.flagship-copy { padding: var(--space-12) var(--space-12) var(--space-12) var(--space-12); display: grid; gap: var(--space-4); align-content: start; }
+.flagship-copy p { margin: 0; }
+.flagship-copy ul { margin: 0; padding-left: 20px; }
+.flagship-copy li + li { margin-top: var(--space-1); }
+.status-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.terminal {
+  background-color: var(--terminal);
+  background-image: radial-gradient(circle, var(--terminal-dot) 1.2px, transparent 1.6px);
+  background-size: 24px 24px;
+  background-position: 12px 12px;
+  color: var(--on-terminal);
+  padding: var(--space-12) var(--space-6);
+  display: grid; align-content: center; gap: var(--space-4);
+  min-width: 0;
+  border-left: 1px solid var(--terminal-edge);
+}
+.term-bar { display: flex; justify-content: space-between; gap: var(--space-4); color: var(--terminal-muted); }
+.terminal pre { margin: 0; overflow-x: auto; white-space: pre; font-family: var(--font-mono); font-size: 13.5px; line-height: 24px; }
+.t-mute { color: var(--terminal-muted); }
+.t-ok { color: var(--terminal-accent); }
+.cursor { display: inline-block; width: 8px; height: 16px; vertical-align: -3px; background: var(--terminal-accent); animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+@media (max-width: 900px) {
+  .flagship { grid-template-columns: minmax(0, 1fr); }
+  .flagship-copy { padding: var(--space-6); }
+  .terminal { border-left: 0; padding: var(--space-6); }
+}
+
+/* project list */
+.projects { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.projects li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto; gap: var(--space-6); padding-block: var(--space-6); border-bottom: 1px solid var(--line); align-items: start; }
+.projects .what { display: grid; gap: var(--space-2); }
+.projects .what p { margin: 0; }
+.projects .title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.wip { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--radius-full); background: var(--signal); color: var(--on-signal); }
+.projects .go { white-space: nowrap; }
+@media (max-width: 860px) {
+  .projects li { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+
+/* terraform */
+.iac { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+.iac h3 { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--ink); margin: 0; }
+.iac ol { list-style: none; margin: 0; padding: 0; }
+.iac li { border-bottom: 1px solid var(--line); }
+.iac a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--space-4); padding-block: 14px; text-decoration: none; color: var(--ink); }
+.iac a:hover .repo-title { color: var(--deploy); text-decoration: underline; text-underline-offset: 3px; }
+.iac .repo { grid-column: 1; color: var(--ink-muted); overflow-wrap: anywhere; font-size: 13px; line-height: 20px; }
+.iac .ext { grid-row: 1 / span 2; grid-column: 2; color: var(--ink-muted); align-self: center; }
+@media (max-width: 860px) { .iac { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); } }
+
+/* education & teaching */
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); }
+.two > div { display: grid; gap: var(--space-4); align-content: start; }
+.two p { margin: 0; }
+.plain-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.plain-list li { border-bottom: 1px solid var(--line); padding-block: 12px; }
+.plain-list a { text-decoration: none; }
+.plain-list a:hover { text-decoration: underline; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* contact band */
+.contact {
+  background-color: var(--terminal);
+  background-image: radial-gradient(circle, var(--terminal-dot) 1.2px, transparent 1.6px);
+  background-size: 24px 24px;
+  color: var(--on-terminal);
+  border-top: 1px solid var(--terminal-edge);
+}
+.contact .wrap { padding-block: var(--space-24); display: grid; gap: var(--space-6); }
+.contact .label { color: var(--terminal-accent); }
+.contact .title { max-width: 18ch; font-size: 48px; line-height: 52px; }
+.mail-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.mail { font-family: var(--font-mono); font-size: 18px; line-height: 28px; color: var(--on-terminal); user-select: all; overflow-wrap: anywhere; }
+.btn.on-dark { background: transparent; color: var(--on-terminal); border-color: var(--terminal-muted); }
+.btn.on-dark:hover { border-color: var(--on-terminal); }
+.btn.copy { background: var(--terminal-accent); border-color: var(--terminal-accent); color: var(--terminal); }
+.contact :focus-visible { box-shadow: 0 0 0 2px var(--terminal), 0 0 0 4px var(--terminal-accent); }
+.links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.contact .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-6); color: var(--terminal-muted); border-top: 1px solid var(--terminal-line); padding-top: var(--space-6); margin-top: var(--space-6); }
+@media (max-width: 640px) {
+  .contact .wrap { padding-block: var(--space-12); }
+  .contact .title { font-size: 34px; line-height: 38px; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">Muhammad Ahmad</a>
+    <nav aria-label="Sections">
+      <ul class="label">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#terraform">Terraform</a></li>
+        <li><a href="#teaching">Teaching</a></li>
+        <li class="keep"><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <p class="label eyebrow" style="margin:0"><span>Cloud &amp; DevOps for SaaS</span><span>Islamabad, Pakistan</span></p>
+      <h1 class="display">Reliable cloud systems that help SaaS teams ship with confidence.</h1>
+      <p class="lede">I help SaaS companies and tech startups strengthen cloud foundations, automate software delivery, and improve data operations with the CloudScale DevOps Engine.</p>
+      <div class="facts">
+        <span class="pill body-sm"><span class="dot" aria-hidden="true"></span>For SaaS companies &amp; tech startups</span>
+        <span class="tag label">DevOps · Cloud · DataOps</span>
+        <span class="tag label">AWS Certified Solutions Architect – Associate</span>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="#contact">Discuss a project</a>
+        <a class="btn" href="https://github.com/AhmadMughal-DS" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn" href="https://www.linkedin.com/in/ahmadai" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="services" aria-labelledby="services-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label muted">CloudScale DevOps Engine</p>
+        <h2 id="services-title" class="title">A clearer path from cloud complexity to dependable delivery.</h2>
+        <p class="muted">Practical support for the infrastructure and workflows behind a growing SaaS product.</p>
+      </div>
+      <ul class="services">
+        <li>
+          <h3 class="heading">Cloud foundations</h3>
+          <p class="body-sm">Plan and improve cloud infrastructure, networking, security, and monitoring as your product grows.</p>
+        </li>
+        <li>
+          <h3 class="heading">Deployment automation</h3>
+          <p class="body-sm">Build CI/CD workflows and container-based releases that make shipping more repeatable.</p>
+        </li>
+        <li>
+          <h3 class="heading">Data operations</h3>
+          <p class="body-sm">Connect and monitor data workflows so teams can spot issues and act on reliable information.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pipeline" aria-labelledby="stack-title">
+    <div class="wrap">
+      <h2 id="stack-title" class="label muted" style="margin:0 0 var(--space-4)">My stack, stage by stage</h2>
+      <ol class="stages">
+        <li class="stage">
+          <div class="stage-head label"><span>Notebook</span><span class="arrow" aria-hidden="true">→</span></div>
+          <h3 class="heading">Model &amp; data</h3>
+          <p class="body-sm muted">Python, scikit-learn, FastAPI, SageMaker, OpenAI API, MongoDB, PostgreSQL</p>
+        </li>
+        <li class="stage">
+          <div class="stage-head label"><span>Build</span><span class="arrow" aria-hidden="true">→</span></div>
+          <h3 class="heading">CI/CD &amp; images</h3>
+          <p class="body-sm muted">Docker, GitHub Actions, Azure DevOps, Jenkins, Docker Hub, Azure Container Registry</p>
+        </li>
+        <li class="stage">
+          <div class="stage-head label"><span>Ship</span><span class="arrow" aria-hidden="true">→</span></div>
+          <h3 class="heading">Infrastructure &amp; traffic</h3>
+          <p class="body-sm muted">Terraform, Kubernetes, Helm, Azure, AWS, Nginx, Cloudflare, Linux, VMware ESXi</p>
+        </li>
+        <li class="stage">
+          <div class="stage-head label"><span>Observe</span></div>
+          <h3 class="heading">Monitoring &amp; cost</h3>
+          <p class="body-sm muted">Prometheus, Grafana, Azure Monitor, Microsoft Teams alerts, Azure cost optimization</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="work" aria-labelledby="work-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label muted">Production</p>
+        <h2 id="work-title" class="title">What I've shipped in production</h2>
+        <p class="muted">Work from my DevOps role, running real services on Azure and AWS.</p>
+      </div>
+      <ul class="work">
+        <li>
+          <span class="label area">CI/CD</span>
+          <p>GitHub Actions and Azure DevOps pipelines: build → Docker image → Azure Container Registry → deploy to Azure VMs and App Service.</p>
+          <span class="figure"><strong>~40%</strong><span class="body-sm muted">less release time</span></span>
+        </li>
+        <li>
+          <span class="label area">Containers</span>
+          <p>Docker Compose orchestration of production services with near-zero-downtime releases.</p>
+          <span class="figure"><strong>5+</strong><span class="body-sm muted">production services</span></span>
+        </li>
+        <li>
+          <span class="label area">Traffic &amp; security</span>
+          <p>Nginx reverse proxy with path routing, SSL termination and load balancing; Cloudflare DNS, WAF and SSL; IIS on Windows Server.</p>
+          <span class="figure"><strong>4+</strong><span class="body-sm muted">public apps on Cloudflare</span></span>
+        </li>
+        <li>
+          <span class="label area">Observability</span>
+          <p>Prometheus, Grafana and Azure Monitor, with alerts routed to Microsoft Teams.</p>
+          <span class="figure"><strong>~35%</strong><span class="body-sm muted">faster incident response</span></span>
+        </li>
+        <li>
+          <span class="label area">Healthcare data</span>
+          <p>Raised upload limits for secure clinical image transfers.</p>
+          <span class="figure"><strong>30 MB → 2 GB</strong><span class="body-sm muted">upload limit</span></span>
+        </li>
+        <li>
+          <span class="label area">FinOps</span>
+          <p>Azure cost optimization: VM rightsizing, App Service plan tuning, and cleanup of orphaned disks, IPs and snapshots.</p>
+          <span class="figure"></span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="projects" aria-labelledby="projects-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label muted">Projects</p>
+        <h2 id="projects-title" class="title">Things I built end to end</h2>
+      </div>
+
+      <article class="flagship" aria-labelledby="toolverai">
+        <div class="flagship-copy">
+          <div class="status-row">
+            <span class="pill label"><span class="dot" aria-hidden="true"></span>Live</span>
+            <a class="label" href="https://toolverai.com" target="_blank" rel="noopener">toolverai.com ↗</a>
+          </div>
+          <h3 id="toolverai" class="title">ToolverAI</h3>
+          <p>A full-stack directory for discovering and comparing AI tools. I built and run all of it: the app, the database, the container image and the deployment pipeline.</p>
+          <ul class="body-sm">
+            <li>Tool directory across 8 categories, from Coding to Agents</li>
+            <li>Rankings by estimated monthly traffic, side-by-side compare</li>
+            <li>Deals, a prompt library and LLM-written content</li>
+            <li>SEO validation script and IndexNow submission</li>
+          </ul>
+          <div class="tags">
+            <span class="tag label">React 19</span><span class="tag label">TypeScript</span><span class="tag label">Express</span><span class="tag label">MongoDB</span><span class="tag label">Docker</span><span class="tag label">GitHub Actions</span>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="https://toolverai.com" target="_blank" rel="noopener">Visit the site ↗</a>
+            <a class="btn" href="https://github.com/AhmadMughal-DS/ai-saas-listing" target="_blank" rel="noopener">Read the code ↗</a>
+          </div>
+        </div>
+        <div class="terminal" role="img" aria-label="The ToolverAI deploy pipeline: every push to main builds a Docker image with layer cache, pushes it to Docker Hub, deploys to the VM over SSH, and passes the container health check.">
+          <div class="term-bar label"><span>.github/workflows/deploy.yml</span><span>on: push → main</span></div>
+<pre><span class="t-ok">$</span> git push origin main
+<span class="t-mute"># build &amp; push</span>
+<span class="t-ok">✓</span> docker buildx build  <span class="t-mute">(GitHub Actions layer cache)</span>
+<span class="t-ok">✓</span> push ahmad928/ai-saas-listing:latest
+<span class="t-ok">✓</span> push ahmad928/ai-saas-listing:&lt;short-sha&gt;
+<span class="t-mute"># deploy</span>
+<span class="t-ok">✓</span> ssh vm → docker pull
+<span class="t-ok">✓</span> docker run --restart unless-stopped
+<span class="t-ok">✓</span> HEALTHCHECK :3000 healthy
+<span class="t-ok">✓</span> docker image prune
+<span class="t-ok">●</span> live → toolverai.com <span class="cursor" aria-hidden="true"></span></pre>
+        </div>
+      </article>
+
+      <ul class="projects">
+        <li>
+          <div class="what">
+            <h3 class="heading">DevOps chatbot on Kubernetes</h3>
+            <p class="body-sm muted">A FastAPI and MongoDB chatbot taken through the whole DevOps loop: Jenkins pipeline, Docker, Kubernetes with HPA autoscaling, Selenium and Pytest tests, on AWS EC2.</p>
+          </div>
+          <div class="tags"><span class="tag label">Jenkins</span><span class="tag label">Kubernetes</span><span class="tag label">Docker</span><span class="tag label">FastAPI</span><span class="tag label">AWS EC2</span></div>
+          <a class="go label" href="https://github.com/AhmadMughal-DS/final_chatbot_for_devops_phase_4" target="_blank" rel="noopener">Code ↗</a>
+        </li>
+        <li>
+          <div class="what">
+            <div class="title-row"><h3 class="heading">US visa approval MLOps pipeline</h3><span class="wip label">In progress</span></div>
+            <p class="body-sm muted">A modular MLOps pipeline: MongoDB ingestion, Evidently drift checks, model training and an S3 model registry.</p>
+          </div>
+          <div class="tags"><span class="tag label">MongoDB</span><span class="tag label">Evidently</span><span class="tag label">AWS S3</span><span class="tag label">MLOps</span></div>
+          <a class="go label" href="https://github.com/AhmadMughal-DS/US-VISA-Approval-Prediction" target="_blank" rel="noopener">Code ↗</a>
+        </li>
+        <li>
+          <div class="what">
+            <h3 class="heading">Insurance charges predictor</h3>
+            <p class="body-sm muted">An ML model served from an AWS SageMaker endpoint behind a FastAPI API.</p>
+          </div>
+          <div class="tags"><span class="tag label">SageMaker</span><span class="tag label">FastAPI</span><span class="tag label">boto3</span></div>
+          <a class="go label" href="https://github.com/AhmadMughal-DS/Insurance-Charges-predication" target="_blank" rel="noopener">Code ↗</a>
+        </li>
+        <li>
+          <div class="what">
+            <h3 class="heading">S3 file upload notification system</h3>
+            <p class="body-sm muted">Event-driven serverless design on AWS: S3 → Lambda → SQS and SNS.</p>
+          </div>
+          <div class="tags"><span class="tag label">S3</span><span class="tag label">Lambda</span><span class="tag label">SQS</span><span class="tag label">SNS</span></div>
+          <a class="go label" href="https://github.com/AhmadMughal-DS/File-Upload-Notification-System-in-AWS-Cloud-Computing" target="_blank" rel="noopener">Code ↗</a>
+        </li>
+        <li>
+          <div class="what">
+            <h3 class="heading">Lambda and RDS in a custom VPC</h3>
+            <p class="body-sm muted">Lambda functions reaching public and private RDS MySQL inside a custom VPC.</p>
+          </div>
+          <div class="tags"><span class="tag label">VPC</span><span class="tag label">Lambda</span><span class="tag label">RDS MySQL</span></div>
+          <a class="go label" href="https://github.com/AhmadMughal-DS/Access-RDS-using-AWS-Lambda-and-On-Premise-Database-Engine" target="_blank" rel="noopener">Code ↗</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="terraform" aria-labelledby="iac-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label muted">Infrastructure as code</p>
+        <h2 id="iac-title" class="title">Twenty reference architectures in Terraform</h2>
+        <p class="muted">The same kinds of systems built on both clouds, each provisioned end to end with Terraform.</p>
+      </div>
+      <div class="iac">
+        <div>
+          <h3 class="heading">AWS <span class="label muted">10 repos</span></h3>
+          <ol>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-3tier-ha-webapp-terraform" target="_blank" rel="noopener"><span class="repo-title">3-tier HA web app: VPC, ALB, EC2 Auto Scaling, RDS Multi-AZ</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-3tier-ha-webapp-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-eks-kubernetes-terraform" target="_blank" rel="noopener"><span class="repo-title">EKS Kubernetes platform with managed node group and IRSA</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-eks-kubernetes-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-ecs-fargate-cicd-terraform" target="_blank" rel="noopener"><span class="repo-title">ECS Fargate app with ECR and CodeBuild CI</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-ecs-fargate-cicd-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-serverless-rest-api-terraform" target="_blank" rel="noopener"><span class="repo-title">Serverless CRUD REST API: API Gateway, Lambda, DynamoDB</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-serverless-rest-api-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-event-driven-processing-terraform" target="_blank" rel="noopener"><span class="repo-title">Event-driven pipeline: S3 → SQS → Lambda → DynamoDB</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-event-driven-processing-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-step-functions-workflow-terraform" target="_blank" rel="noopener"><span class="repo-title">Serverless orchestration: Step Functions, Lambda, SNS</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-step-functions-workflow-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-data-lake-athena-terraform" target="_blank" rel="noopener"><span class="repo-title">Serverless data lake: S3, Glue, Athena</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-data-lake-athena-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-static-site-cloudfront-terraform" target="_blank" rel="noopener"><span class="repo-title">Global static site: private S3 with CloudFront OAC</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-static-site-cloudfront-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-observability-cloudwatch-terraform" target="_blank" rel="noopener"><span class="repo-title">Observability: CloudWatch alarms, dashboard, SNS</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-observability-cloudwatch-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/aws-landing-zone-organizations-terraform" target="_blank" rel="noopener"><span class="repo-title">Multi-account landing zone: Organizations, SCPs, org CloudTrail</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">aws-landing-zone-organizations-terraform</span></a></li>
+          </ol>
+        </div>
+        <div>
+          <h3 class="heading">Azure <span class="label muted">10 repos</span></h3>
+          <ol>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-webapp-sql-frontdoor-terraform" target="_blank" rel="noopener"><span class="repo-title">Web App with Azure SQL behind Front Door</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-webapp-sql-frontdoor-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-aks-acr-terraform" target="_blank" rel="noopener"><span class="repo-title">AKS cluster with ACR and managed identity</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-aks-acr-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-cicd-aks-github-actions-terraform" target="_blank" rel="noopener"><span class="repo-title">CI/CD to AKS with GitHub Actions and ACR</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-cicd-aks-github-actions-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-functions-cosmosdb-terraform" target="_blank" rel="noopener"><span class="repo-title">Azure Functions (consumption) with Cosmos DB</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-functions-cosmosdb-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-eventgrid-servicebus-terraform" target="_blank" rel="noopener"><span class="repo-title">Event-driven integration: Event Grid, Service Bus, Functions</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-eventgrid-servicebus-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-vmss-loadbalancer-terraform" target="_blank" rel="noopener"><span class="repo-title">VM Scale Sets and Load Balancer with autoscale</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-vmss-loadbalancer-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-static-webapp-keyvault-terraform" target="_blank" rel="noopener"><span class="repo-title">Static Web App with Key Vault</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-static-webapp-keyvault-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-monitor-observability-terraform" target="_blank" rel="noopener"><span class="repo-title">Observability: Azure Monitor, Log Analytics, alerts</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-monitor-observability-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-hub-spoke-network-terraform" target="_blank" rel="noopener"><span class="repo-title">Hub-spoke network: VNet peering, Firewall, Bastion</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-hub-spoke-network-terraform</span></a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/azure-management-groups-governance-terraform" target="_blank" rel="noopener"><span class="repo-title">Landing zone governance: management groups, Policy, RBAC</span><span class="ext" aria-hidden="true">↗</span><span class="repo code">azure-management-groups-governance-terraform</span></a></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="teaching" aria-labelledby="teach-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="label muted">Education &amp; teaching</p>
+        <h2 id="teach-title" class="title">I learn it, ship it, then teach it</h2>
+      </div>
+      <div class="two">
+        <div>
+          <h3 class="heading">BS Data Science</h3>
+          <p class="muted">COMSATS University Islamabad · 2025</p>
+          <div class="tags"><span class="tag label">AWS Certified Solutions Architect – Associate</span></div>
+        </div>
+        <div>
+          <h3 class="heading">Courses I teach</h3>
+          <p class="muted">I teach Python, machine learning and cloud to students. The course notes and exercises are public:</p>
+          <ul class="plain-list">
+            <li><a href="https://github.com/AhmadMughal-DS/Python_from_Beginner_to_advance" target="_blank" rel="noopener">Python from beginner to advanced ↗</a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/Python-OOP-From-Beginner-to-Advance" target="_blank" rel="noopener">Python OOP from beginner to advanced ↗</a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/100DaysPython" target="_blank" rel="noopener">100 days of Python ↗</a></li>
+            <li><a href="https://github.com/AhmadMughal-DS/Machine-Learning-100-Days-With-Ahmad" target="_blank" rel="noopener">Machine learning in 100 days ↗</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap">
+    <p class="label" style="margin:0">Contact</p>
+    <h2 id="contact-title" class="title">Make your cloud operations ready for the next stage of growth.</h2>
+    <p style="margin:0;max-width:60ch;color:var(--terminal-muted)">Tell me what is slowing releases or making infrastructure harder to manage. I work with SaaS teams on cloud foundations, CI/CD automation, and dependable data operations.</p>
+    <div class="mail-row">
+      <a class="mail" id="mail" href="mailto:ahmad.dstech@gmail.com">ahmad.dstech@gmail.com</a>
+      <button class="btn copy" id="copy-mail" type="button">Copy email</button>
+    </div>
+    <div class="links">
+      <a class="btn on-dark" href="https://www.linkedin.com/in/ahmadai" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn on-dark" href="https://github.com/AhmadMughal-DS" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn on-dark" href="https://toolverai.com" target="_blank" rel="noopener">toolverai.com ↗</a>
+    </div>
+    <div class="foot label"><span>Muhammad Ahmad · DevOps &amp; Cloud Engineer</span><span>Islamabad, Pakistan</span></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var btn = document.getElementById('copy-mail');
+  var mail = document.getElementById('mail');
+  if (!btn || !mail) return;
+  function selectMail() {
+    try {
+      var r = document.createRange(); r.selectNodeContents(mail);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+  }
+  function done(text) {
+    btn.textContent = text;
+    setTimeout(function () { btn.textContent = 'Copy email'; }, 2000);
+  }
+  btn.addEventListener('click', function () {
+    var text = mail.textContent.trim();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done('Copied'); }, function () { selectMail(); done('Selected: press Ctrl+C'); });
+    } else { selectMail(); done('Selected: press Ctrl+C'); }
+  });
+})();
+</script>
+</body>
+</html>
