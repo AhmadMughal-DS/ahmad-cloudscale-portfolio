@@ -1,6 +1,9 @@
 .git
 .github
 .gitignore
+.env
+.env.*
+!.env.example
 desktop.ini
 *.pdf
 !Resume Muhammad_Ahmad Devops & Cloud Engineer.pdf
